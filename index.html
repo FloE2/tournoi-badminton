@@ -741,6 +741,79 @@
         }
         .history-summary-table th { background: #667eea; color: white; font-weight: bold; }
         .history-summary-table tr:hover { background: #f5f5f5; }
+
+        /* ===== BANDEAU SÉANCE ===== */
+        .session-banner {
+            padding: 10px 14px; border-radius: 10px; margin-bottom: 12px;
+            font-size: 0.92em; display: flex; align-items: center; gap: 10px;
+            flex-wrap: wrap; justify-content: space-between;
+        }
+        .session-banner.on  { background: #e8f5e9; border: 2px solid #00C851; color: #1b5e20; }
+        .session-banner.off { background: #fff3e0; border: 2px solid #ff9800; color: #8a4b00; }
+        .session-banner button {
+            border: none; border-radius: 8px; padding: 7px 12px; cursor: pointer;
+            font-weight: bold; background: #667eea; color: white; font-size: 0.9em;
+        }
+
+        /* ===== HISTORIQUE DES MATCHS ===== */
+        .mh-section { margin-bottom: 30px; }
+        .mh-filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; font-size: 0.9em; }
+        .mh-filters select { padding: 7px 10px; border: 2px solid #667eea; border-radius: 8px; font-size: 0.95em; }
+        .mh-table { width: 100%; border-collapse: collapse; font-size: 0.88em; }
+        .mh-table th, .mh-table td { padding: 7px 8px; border-bottom: 1px solid #eee; text-align: left; vertical-align: middle; }
+        .mh-table th { background: #667eea; color: white; }
+        .mh-table tr:hover { background: #fafafa; }
+        .mh-table tr.cancelled td { color: #aaa; }
+        .mh-table tr.cancelled td.mh-res { text-decoration: line-through; }
+        .mh-win  { color: #2e7d32; font-weight: bold; }
+        .mh-lose { color: #c62828; }
+        .mh-pts-plus  { color: #00C851; font-weight: bold; }
+        .mh-pts-minus { color: #ff4444; font-weight: bold; }
+        .mh-badge { font-size: 0.78em; font-weight: bold; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+        .mh-badge.ok        { background: #e8f5e9; color: #2e7d32; }
+        .mh-badge.cancelled { background: #eee; color: #777; }
+        .mh-badge.corrected { background: #fff3e0; color: #e65100; }
+        .mh-btn { border: none; border-radius: 6px; padding: 5px 9px; cursor: pointer; font-size: 0.82em; font-weight: bold; margin: 2px; white-space: nowrap; }
+        .mh-btn-invert { background: #ff9800; color: white; }
+        .mh-btn-cancel { background: #ff4444; color: white; }
+        .mh-btn-grey   { background: #eee; color: #555; }
+        .mh-btn:hover { filter: brightness(0.92); }
+        .recent-results { margin-top: 35px; }
+        .player-link { cursor: pointer; border-bottom: 1px dotted #999; }
+        .player-link:hover { color: #667eea; }
+        .sc-hist {
+            background: none; border: none; cursor: pointer; font-size: 1em;
+            padding: 2px 4px; border-radius: 5px; line-height: 1;
+        }
+        .sc-hist:hover { background: #eef0ff; }
+
+        /* ===== MODALES GÉNÉRIQUES ===== */
+        .app-modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); display: flex; justify-content: center;
+            align-items: center; z-index: 25000; padding: 15px;
+        }
+        .app-modal-box {
+            background: white; border-radius: 15px; padding: 24px;
+            max-width: 780px; width: 100%; max-height: 88vh; overflow-y: auto;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.4);
+        }
+        .app-modal-box h2 { color: #667eea; margin-bottom: 10px; }
+        .sess-block { border: 2px solid #e0e0e0; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+        .sess-block.close { border-color: #ff9800; background: #fff8ee; }
+        .sess-block.open  { border-color: #00C851; background: #f1faf3; }
+        .sess-block h3 { font-size: 1.05em; margin-bottom: 6px; color: #333; }
+        .sess-block p { font-size: 0.9em; color: #555; margin-top: 6px; }
+        .sess-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+        .sess-row input, .sess-row select { padding: 8px 10px; border: 2px solid #bbb; border-radius: 8px; font-size: 0.95em; }
+        .sess-check { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 0.9em; cursor: pointer; }
+        .sess-warn { color: #c62828 !important; font-weight: bold; }
+        .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+        .modal-actions .btn { flex: 1; min-width: 170px; font-size: 0.95em; }
+        .btn-grey { background: #eee; color: #555; }
+        .btn-grey:hover { background: #ddd; }
+        .btn-orange { background: #ff9800; color: white; }
+        .btn-orange:hover { background: #f57c00; }
     </style>
 </head>
 <body>
@@ -780,6 +853,16 @@
             <div class="delete-classes-grid" id="deleteClassesGrid"></div>
             <button class="delete-modal-cancel" onclick="closeDeleteModal()">✕ Annuler</button>
         </div>
+    </div>
+
+    <!-- ===== MODALE SÉANCE ===== -->
+    <div class="app-modal-overlay" id="sessionModal" style="display:none;">
+        <div class="app-modal-box" id="sessionModalBox"></div>
+    </div>
+
+    <!-- ===== MODALE HISTORIQUE D'UN ÉLÈVE ===== -->
+    <div class="app-modal-overlay" id="playerHistoryModal" style="display:none;" onclick="if(event.target===this) closePlayerHistory()">
+        <div class="app-modal-box" id="playerHistoryBox"></div>
     </div>
 
     <div class="class-selector-overlay" id="classSelectorOverlay">
@@ -840,6 +923,7 @@
         </div>
 
         <div id="ranking" class="tab-content active">
+            <div class="session-banner off"></div>
             <div class="buttons-row">
                 <button class="btn btn-primary write-protected" onclick="newSession()">📅 Nouvelle séance</button>
                 <button class="btn btn-primary" onclick="toggleFullscreen()">🖥️ Plein Écran</button>
@@ -912,6 +996,7 @@
         </div>
 
         <div id="matches" class="tab-content">
+            <div class="session-banner off"></div>
             <div class="info-box">
                 <strong>ℹ️ Règles du tournoi :</strong>
                 <ul style="margin-left: 20px; margin-top: 10px;">
@@ -970,6 +1055,12 @@
 
             <h2 style="margin-top: 40px; color: #667eea;">Matchs en cours (<span id="matchCount">0</span>)</h2>
             <div class="active-matches" id="activeMatches">
+            </div>
+
+            <div class="recent-results">
+                <h2 style="color: #667eea;">🧾 Derniers résultats</h2>
+                <p style="color:#666; font-size:0.9em; margin:6px 0 12px;">Erreur ou triche ? <strong>Annulez</strong> ou <strong>inversez</strong> le résultat : les points de classement sont recalculés automatiquement. Historique complet dans l'onglet 📋 Historique.</p>
+                <div id="recentResults"></div>
             </div>
         </div>
 
@@ -1130,6 +1221,18 @@
             <!-- Statistiques globales du cycle -->
             <div class="cycle-stats-grid" id="cycleStatsBox" style="display:none;"></div>
 
+            <!-- Historique des matchs -->
+            <div class="mh-section" id="matchHistorySection">
+                <h2 style="color:#667eea; margin-bottom:12px;">⚔️ Historique des matchs</h2>
+                <div class="mh-filters">
+                    <label>Élève : <select id="mhFilterStudent" onchange="renderMatchHistory()"></select></label>
+                    <label>Séance : <select id="mhFilterSession" onchange="renderMatchHistory()"></select></label>
+                    <label style="cursor:pointer;"><input type="checkbox" id="mhShowCancelled" onchange="renderMatchHistory()" checked> Afficher les matchs annulés</label>
+                </div>
+                <div id="matchHistoryList"></div>
+            </div>
+
+            <h2 style="color:#667eea; margin-bottom:12px;">📅 Séances</h2>
             <!-- Liste des séances -->
             <div id="historyList">
                 <p style="text-align:center; color:#999; padding:40px;">Aucune séance enregistrée. Cliquez sur "📅 Nouvelle séance" dans l'onglet Classement pour commencer.</p>
@@ -1167,6 +1270,21 @@
         let activeMatches = [];
         let currentSession = 1;
         let sessions = []; // historique des séances
+        let matchHistory = []; // historique de tous les matchs validés
+        let openSession = null; // séance en cours {number, date, slotId, slotLabel, startISO}
+        let classRef = null;
+        let dataLoaded = false;
+        let sessionPromptDone = false;
+        let playerHistoryName = null;
+        let lastUpdateISO = null;
+
+        // Créneaux de cours (fenêtre de détection un peu plus large que le cours)
+        const SLOTS = [
+            { id: 's1', label: '8h-10h',      start: 480, winStart: 450, winEnd: 595 },
+            { id: 's2', label: '10h-12h',     start: 600, winStart: 595, winEnd: 735 },
+            { id: 's3', label: '13h30-15h30', start: 810, winStart: 780, winEnd: 945 }
+        ];
+        const OTHER_SLOT = { id: 'other', label: 'Autre horaire', start: null };
         let settings = {
             startingPoints: 100,
             minPointsWin: 5,
@@ -1201,6 +1319,7 @@
                 document.querySelectorAll('.class-delete-btn').forEach(el => el.classList.add('visible'));
                 const deleteBtn = document.getElementById('deleteClassBtn');
                 if (deleteBtn) deleteBtn.className = 'delete-class-btn visible';
+                maybeProposeSession();
             } else {
                 if (btn) { btn.textContent = '🔐 Mode Admin'; btn.className = 'auth-btn logged-out'; }
                 if (tbBtn) { tbBtn.textContent = '🔐 Mode Admin'; tbBtn.className = 'tb-btn tb-btn-admin-off'; }
@@ -1326,7 +1445,9 @@
             }
 
             localStorage.setItem('lastClassName', CLASS_NAME);
-            
+            dataLoaded = false;
+            sessionPromptDone = false;
+
             document.getElementById('classSelectorOverlay').style.display = 'none';
             document.getElementById('mainContainer').classList.add('visible');
             document.getElementById('classChanger').style.display = 'block';
@@ -1350,6 +1471,9 @@
 
         window.changeClass = function() {
             if (confirm('🔄 Voulez-vous changer de classe ?\n\nLes données de la classe actuelle sont sauvegardées dans Firebase.')) {
+                // Détacher l'écoute de l'ancienne classe (sinon ses données pouvaient écraser la nouvelle)
+                if (classRef) { classRef.off(); classRef = null; }
+                dataLoaded = false;
                 document.getElementById('mainContainer').classList.remove('visible');
                 document.getElementById('classSelectorOverlay').style.display = 'flex';
                 document.getElementById('classChanger').style.display = 'none';
@@ -1378,7 +1502,10 @@
         });
 
         document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') closeAuthModal();
+            if (e.key === 'Escape') {
+                closeAuthModal();
+                if (document.getElementById('playerHistoryModal').style.display === 'flex') closePlayerHistory();
+            }
         });
 
         /* ===================================================
@@ -1448,6 +1575,8 @@
                     settings: settings,
                     currentSession: currentSession,
                     sessions: sessions,
+                    matchHistory: matchHistory,
+                    openSession: openSession,
                     lastUpdate: new Date().toISOString()
                 };
                 await database.ref('tournaments/' + CLASS_NAME).set(data);
@@ -1470,7 +1599,10 @@
                     settings = { ...settings, ...(data.settings || {}) };
                     currentSession = data.currentSession || 1;
                     sessions = data.sessions || [];
-                    
+                    matchHistory = data.matchHistory || [];
+                    openSession = data.openSession || null;
+                    lastUpdateISO = data.lastUpdate || null;
+
                     document.getElementById('startingPoints').value = settings.startingPoints;
                     document.getElementById('minPointsWin').value = settings.minPointsWin;
                     document.getElementById('maxPointsWin').value = settings.maxPointsWin;
@@ -1494,6 +1626,11 @@
                     updateSyncStatus('synced');
                 } else {
                     students = [];
+                    activeMatches = [];
+                    sessions = [];
+                    matchHistory = [];
+                    openSession = null;
+                    currentSession = 1;
                     updateSyncStatus('synced', 'Nouvelle classe');
                 }
                 
@@ -1509,7 +1646,9 @@
         }
 
         function setupRealtimeListener() {
-            database.ref('tournaments/' + CLASS_NAME).on('value', (snapshot) => {
+            if (classRef) classRef.off();
+            classRef = database.ref('tournaments/' + CLASS_NAME);
+            classRef.on('value', (snapshot) => {
                 if (snapshot.exists()) {
                     const data = snapshot.val();
                     students = data.students || [];
@@ -1517,7 +1656,10 @@
                     settings = { ...settings, ...(data.settings || {}) };
                     currentSession = data.currentSession || 1;
                     sessions = data.sessions || [];
-                    
+                    matchHistory = data.matchHistory || [];
+                    openSession = data.openSession || null;
+                    lastUpdateISO = data.lastUpdate || null;
+
                     renderStudents();
                     renderRanking();
                     updatePlayerSelects();
@@ -1538,6 +1680,8 @@
             setupRealtimeListener();
             updateSessionInfo();
             renderHistory();
+            dataLoaded = true;
+            maybeProposeSession();
         }
 
         /* ===================================================
@@ -1547,9 +1691,10 @@
             const presentCount = students.filter(s => !s.absent && !s.dispense).length;
             const dispenseCount = students.filter(s => s.dispense).length;
             const absentCount = students.filter(s => s.absent).length;
-            document.getElementById('currentSession').textContent = sessions.length;
-            document.getElementById('totalStudents').textContent = students.length;
-            document.getElementById('presentToday').textContent = presentCount;
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setTxt('currentSession', sessions.length);
+            setTxt('totalStudents', students.length);
+            setTxt('presentToday', presentCount);
             const infoEl = document.getElementById('sessionInfo');
             if (students.length > 0) {
                 infoEl.style.display = 'block';
@@ -1564,65 +1709,236 @@
             renderStudents();
         }
 
-        async function newSession() {
-            if (!checkAuth('créer une nouvelle séance')) return;
-            if (students.length === 0) {
-                alert("❌ Aucun élève enregistré !");
-                return;
+        /* ---------- Outils date / créneau ---------- */
+        function pad2(n) { return String(n).padStart(2, '0'); }
+        function frDate(d) { return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`; }
+        function isoDay(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+        function minutesOf(d) { return d.getHours() * 60 + d.getMinutes(); }
+        function slotById(id) { return SLOTS.find(s => s.id === id) || OTHER_SLOT; }
+        function detectSlot(d) {
+            const m = minutesOf(d);
+            return SLOTS.find(s => m >= s.winStart && m < s.winEnd) || null;
+        }
+        function lastStartedSlot(d) {
+            const m = minutesOf(d);
+            const started = SLOTS.filter(s => s.start <= m);
+            return started.length ? started[started.length - 1] : null;
+        }
+        function nextSlot(d) {
+            const m = minutesOf(d);
+            return SLOTS.find(s => s.start > m) || null;
+        }
+        function slotSelectHtml(id, selectedId) {
+            return `<select id="${id}">` +
+                [...SLOTS, OTHER_SLOT].map(s => `<option value="${s.id}" ${s.id === selectedId ? 'selected' : ''}>${s.label}</option>`).join('') +
+                `</select>`;
+        }
+        function dateFromInput(value, slot) {
+            const [y, mo, d] = value.split('-').map(Number);
+            const mins = slot.start !== null ? slot.start : 12 * 60;
+            return new Date(y, mo - 1, d, Math.floor(mins / 60), mins % 60);
+        }
+        function countSessionMatches(num) {
+            return matchHistory.filter(e => e.sessionNumber === num && e.status !== 'cancelled').length;
+        }
+
+        /* Y a-t-il une séance à clôturer ? (séance ouverte, ou matchs joués sans séance ouverte) */
+        function hasUnclosedActivity() {
+            if (openSession) return true;
+            if (matchHistory.some(e => e.sessionNumber === currentSession && e.status !== 'cancelled')) return true;
+            return students.some(s => s.pointsAtSessionStart !== undefined
+                ? s.points !== s.pointsAtSessionStart
+                : (s.matchesPlayed || 0) > 0);
+        }
+
+        function computeCompensation() {
+            // Si aucune séance n'a encore été clôturée, la référence est le nombre de points de départ
+            const ref = s => s.pointsAtSessionStart !== undefined ? s.pointsAtSessionStart : settings.startingPoints;
+            const playing = students.filter(s => !s.absent && !s.dispense);
+            if (playing.length === 0) return 0;
+            const gains = playing.map(s => s.points - ref(s));
+            return Math.round(gains.reduce((a, b) => a + b, 0) / gains.length);
+        }
+
+        /* Propose automatiquement une séance selon l'horaire (une fois par ouverture de classe) */
+        function maybeProposeSession() {
+            if (!currentUser || !CLASS_NAME || !dataLoaded || sessionPromptDone) return;
+            sessionPromptDone = true;
+            const now = new Date();
+            const slot = detectSlot(now);
+            const today = frDate(now);
+            if (openSession && slot && openSession.date === today && openSession.slotId === slot.id) return;
+            const unclosedWithoutSession = !openSession && hasUnclosedActivity();
+            if (!slot && !unclosedWithoutSession) return;
+            const dismissKey = `sessDismiss_${CLASS_NAME}_${today}_${slot ? slot.id : 'none'}`;
+            try { if (localStorage.getItem(dismissKey)) return; } catch (e) {}
+            openSessionModal({ auto: true, dismissKey });
+        }
+
+        let sessionModalOpts = {};
+        function openSessionModal(opts = {}) {
+            if (!checkAuth('gérer les séances')) return;
+            sessionModalOpts = opts;
+            const now = new Date();
+            const detected = detectSlot(now);
+            const needClose = hasUnclosedActivity();
+            const todayISO = isoDay(now);
+            const nPlay = students.filter(s => !s.absent && !s.dispense).length;
+            const nDisp = students.filter(s => s.dispense).length;
+            const nAbs  = students.filter(s => s.absent).length;
+            const comp = computeCompensation();
+
+            let html = `<h2>📅 Gestion de la séance — Classe ${esc(CLASS_NAME)}</h2>`;
+            if (opts.auto && detected) {
+                html += `<p style="color:#666; margin-bottom:14px;">🕐 Il est ${pad2(now.getHours())}h${pad2(now.getMinutes())} : créneau <strong>${detected.label}</strong> détecté.</p>`;
             }
 
-            // Joueurs qui jouent vraiment = présents ET non dispensés
-            const playingStudents  = students.filter(s => !s.absent && !s.dispense);
+            if (needClose) {
+                html += `<div class="sess-block close">`;
+                if (openSession) {
+                    html += `<h3>1️⃣ Clôturer la séance ${openSession.number}</h3>
+                        <p>📅 ${openSession.date} · ${openSession.slotLabel} — ⚔️ ${countSessionMatches(openSession.number)} match(s) enregistré(s)</p>`;
+                } else {
+                    // Date/créneau proposés = dernière modification enregistrée de la classe
+                    const ref = lastUpdateISO ? new Date(lastUpdateISO) : now;
+                    const def = detectSlot(ref) || lastStartedSlot(ref) || SLOTS[0];
+                    html += `<h3>1️⃣ Enregistrer la séance ${currentSession} (jouée sans avoir été ouverte)</h3>
+                        <p>Des matchs ont été joués sans séance ouverte. <strong>Rien n'est perdu</strong> : les points sont déjà dans le classement. Indiquez quand cette séance a eu lieu (pré-rempli avec la dernière saisie : ${frDate(ref)} à ${pad2(ref.getHours())}h${pad2(ref.getMinutes())}) :</p>
+                        <div class="sess-row"><input type="date" id="closeDate" value="${isoDay(ref)}"> ${slotSelectHtml('closeSlot', def.id)}</div>`;
+                }
+                html += `<p>Statuts actuels : ✅ ${nPlay} jouent · 🩺 ${nDisp} dispensé(s) · 🚫 ${nAbs} absent(s)
+                         → compensation ${comp > 0 && (nDisp + nAbs) > 0 ? `<strong>+${comp} pts</strong> aux absents/dispensés` : 'aucune'}.</p>
+                         <p style="font-size:0.82em;">⚠️ Vérifiez que les absents/dispensés de <u>cette</u> séance sont bien marqués avant de valider.</p>`;
+                if (activeMatches.length > 0) {
+                    html += `<p class="sess-warn">⚠️ ${activeMatches.length} match(s) encore en cours : ils compteront pour la séance suivante.</p>`;
+                }
+                html += `</div>`;
+            }
+
+            const openDef = detected || nextSlot(now) || OTHER_SLOT;
+            html += `<div class="sess-block open">
+                <h3>${needClose ? '2️⃣ ' : ''}Ouvrir la séance ${needClose ? currentSession + 1 : currentSession}</h3>
+                <div class="sess-row"><input type="date" id="openDate" value="${todayISO}"> ${slotSelectHtml('openSlot', openDef.id)}</div>
+                <label class="sess-check"><input type="checkbox" id="openResetStatus" checked> Remettre tous les élèves en « Présent » (vous marquerez ensuite les absents/dispensés du jour)</label>
+            </div>`;
+
+            html += `<div class="modal-actions">`;
+            if (needClose) {
+                html += `<button class="btn btn-success" onclick="confirmSessionModal('closeOpen')">✅ Clôturer et ouvrir la nouvelle séance</button>
+                         <button class="btn btn-orange" onclick="confirmSessionModal('closeOnly')">🏁 Clôturer seulement</button>`;
+            } else {
+                html += `<button class="btn btn-success" onclick="confirmSessionModal('open')">✅ Ouvrir la séance</button>`;
+            }
+            html += `<button class="btn btn-grey" onclick="closeSessionModal()">Plus tard</button></div>`;
+
+            document.getElementById('sessionModalBox').innerHTML = html;
+            document.getElementById('sessionModal').style.display = 'flex';
+        }
+
+        function closeSessionModal() {
+            document.getElementById('sessionModal').style.display = 'none';
+            if (sessionModalOpts.auto && sessionModalOpts.dismissKey) {
+                try { localStorage.setItem(sessionModalOpts.dismissKey, '1'); } catch (e) {}
+            }
+        }
+
+        function closeCurrentSession(dateStr, dateISO, slotLabel) {
             const absentStudents   = students.filter(s => s.absent);
             const dispenseStudents = students.filter(s => s.dispense);
-            const cantPlayStudents = [...absentStudents, ...dispenseStudents]; // ni absents ni dispensés ne jouent
-            const presentCount = students.filter(s => !s.absent).length; // présents physiquement (y compris dispensés)
+            const cantPlay = [...absentStudents, ...dispenseStudents];
+            const presentCount = students.filter(s => !s.absent).length;
+            const compensationPoints = computeCompensation();
 
-            if (!confirm(`📅 Nouvelle séance ?\n\n✅ ${playingStudents.length} jouent | 🩺 ${dispenseStudents.length} dispensés | 🚫 ${absentStudents.length} absents\n\nLes absents ET dispensés recevront la moyenne des points gagnés par les joueurs.\n\n⚠️ Assurez-vous d'avoir marqué les statuts AVANT de cliquer sur OK.`)) {
-                return;
-            }
-
-            // Compensation = moyenne des points gagnés par ceux qui ont JOUÉ
-            let compensationPoints = 0;
-            const playersWithRef = playingStudents.filter(s => s.pointsAtSessionStart !== undefined);
-            if (playersWithRef.length > 0) {
-                const gains = playersWithRef.map(s => s.points - s.pointsAtSessionStart);
-                compensationPoints = Math.round(gains.reduce((a, b) => a + b, 0) / gains.length);
-            }
-
-            // Appliquer la compensation aux absents ET dispensés
-            cantPlayStudents.forEach(student => {
-                if (compensationPoints > 0) student.points += compensationPoints;
+            cantPlay.forEach(s => { if (compensationPoints > 0) s.points += compensationPoints; });
+            students.forEach(s => {
+                s.pointsAtSessionStart = s.points;
+                if (!s.absent) s.sessionsPresent = (s.sessionsPresent || 0) + 1;
             });
 
-            // Incrémenter les présences : présents physiquement (joueurs + dispensés)
-            students.forEach(student => {
-                student.pointsAtSessionStart = student.points;
-                if (!student.absent) {
-                    student.sessionsPresent = (student.sessionsPresent || 0) + 1;
-                }
-            });
-
-            // Enregistrer la séance dans l'historique
-            const now = new Date();
-            const dateStr = now.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-            sessions.push({
+            const rec = {
                 sessionNumber: currentSession,
                 date: dateStr,
-                dateISO: now.toISOString(),
+                dateISO: dateISO,
+                slot: slotLabel,
                 absentStudents: absentStudents.map(s => s.name),
                 dispenseStudents: dispenseStudents.map(s => s.name),
                 compensationPoints,
                 presentCount,
-                totalStudents: students.length
-            });
-
+                totalStudents: students.length,
+                matchesCount: countSessionMatches(currentSession)
+            };
+            sessions.push(rec);
             currentSession++;
+            openSession = null;
+            return rec;
+        }
 
+        function startSession(dateStr, dateISO, slot, resetStatus) {
+            students.forEach(s => {
+                s.pointsAtSessionStart = s.points;
+                if (resetStatus) { s.absent = false; s.dispense = false; }
+            });
+            openSession = {
+                number: currentSession,
+                date: dateStr,
+                slotId: slot.id,
+                slotLabel: slot.label,
+                startISO: dateISO
+            };
+        }
+
+        async function confirmSessionModal(mode) {
+            if (!checkAuth('gérer les séances')) return;
+            let msg = '';
+            let closeRec = null;
+
+            if (mode !== 'open') {
+                if (openSession) {
+                    closeRec = closeCurrentSession(openSession.date, openSession.startISO, openSession.slotLabel);
+                } else {
+                    const v = document.getElementById('closeDate').value;
+                    if (!v) { alert('Indiquez la date de la séance à clôturer.'); return; }
+                    const slot = slotById(document.getElementById('closeSlot').value);
+                    const d = dateFromInput(v, slot);
+                    closeRec = closeCurrentSession(frDate(d), d.toISOString(), slot.label);
+                }
+                msg += `🏁 Séance ${closeRec.sessionNumber} (${closeRec.date} · ${closeRec.slot}) clôturée.\n` +
+                       `⚔️ ${closeRec.matchesCount} match(s) dans l'historique` +
+                       (closeRec.compensationPoints > 0 && (closeRec.absentStudents.length + closeRec.dispenseStudents.length) > 0
+                           ? `\n🛡️ Compensation : +${closeRec.compensationPoints} pts aux absents/dispensés` : '') + '\n\n';
+            }
+
+            if (mode !== 'closeOnly') {
+                const v = document.getElementById('openDate').value;
+                if (!v) { alert('Indiquez la date de la nouvelle séance.'); return; }
+                const slot = slotById(document.getElementById('openSlot').value);
+                const d = dateFromInput(v, slot);
+                const reset = document.getElementById('openResetStatus').checked;
+                startSession(frDate(d), d.toISOString(), slot, reset);
+                msg += `🟢 Séance ${openSession.number} ouverte : ${openSession.date} · ${openSession.slotLabel}` +
+                       (reset ? `\nTous les élèves sont « Présent » : marquez les absents/dispensés dans l'onglet 👥 Élèves.` : '');
+            }
+
+            document.getElementById('sessionModal').style.display = 'none';
             await saveToFirebase();
             updateSessionInfo();
             renderHistory();
-            alert(`✅ Séance ${currentSession - 1} enregistrée !\n\n✅ ${playingStudents.length} ont joué | 🩺 ${dispenseStudents.length} dispensés | 🚫 ${absentStudents.length} absents\n${cantPlayStudents.length > 0 ? `🛡️ Compensation : +${compensationPoints} pts` : ''}`);
+            alert('✅ ' + msg.trim());
+        }
+
+        function newSession() {
+            openSessionModal({ auto: false });
+        }
+
+        function renderSessionBanner() {
+            const html = openSession
+                ? `<span>🟢 <strong>Séance ${openSession.number} en cours</strong> — ${openSession.date} · ${openSession.slotLabel} · ⚔️ ${countSessionMatches(openSession.number)} match(s)</span>`
+                : `<span>⚪ <strong>Aucune séance ouverte</strong> — pensez à ouvrir la séance avant de lancer les matchs</span>`;
+            const btn = `<button class="${wp()}" onclick="newSession()">📅 ${openSession ? 'Clôturer / nouvelle séance' : 'Ouvrir une séance'}</button>`;
+            document.querySelectorAll('.session-banner').forEach(el => {
+                el.className = 'session-banner ' + (openSession ? 'on' : 'off');
+                el.innerHTML = html + btn;
+            });
         }
 
         async function toggleAbsent(index) {
@@ -1732,6 +2048,7 @@
                         <input class="sc-name-input write-protected" type="text" value="${student.name}"
                                onchange="window.updateStudentName(${index}, this.value)">
                         ${badgeHtml}
+                        <button class="sc-hist" onclick="openPlayerHistory(${index})" title="Historique des matchs">📜</button>
                         <button class="sc-delete write-protected" onclick="window.removeStudent(${index})" title="Supprimer">✕</button>
                     </div>
                     <div class="sc-meta">
@@ -1769,7 +2086,8 @@
                     losses: 0,
                     sessionsPresent: 0,
                     absent: false,
-                    dispense: false
+                    dispense: false,
+                    pointsAtSessionStart: settings.startingPoints
                 });
                 await saveToFirebase();
                 updateSessionInfo();
@@ -1794,7 +2112,26 @@
 
         async function updateStudentName(index, newName) {
             if (!checkAuth('modifier un élève')) return;
+            const oldName = students[index].name;
+            newName = (newName || '').trim();
+            if (!newName || newName === oldName) { renderStudents(); return; }
+            if (students.some((s, i) => i !== index && s.name === newName)) {
+                alert(`❌ Un élève s'appelle déjà "${newName}".`);
+                renderStudents();
+                return;
+            }
             students[index].name = newName;
+            // Répercuter le nouveau prénom dans l'historique et les matchs en cours
+            const rn = n => n === oldName ? newName : n;
+            matchHistory.forEach(e => {
+                e.player1 = rn(e.player1); e.player2 = rn(e.player2);
+                e.winner = rn(e.winner);   e.loser = rn(e.loser);
+            });
+            activeMatches.forEach(m => { m.player1 = rn(m.player1); m.player2 = rn(m.player2); });
+            sessions.forEach(s => {
+                if (s.absentStudents) s.absentStudents = s.absentStudents.map(rn);
+                if (s.dispenseStudents) s.dispenseStudents = s.dispenseStudents.map(rn);
+            });
             await saveToFirebase();
         }
 
@@ -1841,7 +2178,7 @@
                 return `
                     <tr class="${isTopHalf ? 'top-half' : 'bottom-half'}" style="${rowOpacity}">
                         <td class="rank">#${index + 1}</td>
-                        <td><strong>${student.name}</strong>${absentBadge}</td>
+                        <td><strong class="player-link" onclick="openPlayerHistory(${students.indexOf(student)})" title="Voir l'historique des matchs">${student.name}</strong>${absentBadge}</td>
                         <td class="points">${student.points}</td>
                         <td>${student.matchesPlayed}</td>
                         <td><strong>${sessionsPresent}/${sessions.length}</strong></td>
@@ -1861,7 +2198,7 @@
             const section = document.getElementById('progressionSection');
             const label = document.getElementById('progressionSessionLabel');
             const podium = document.getElementById('progressionPodium');
-            label.textContent = sessions.length > 0 ? `Séance ${sessions[sessions.length - 1].sessionNumber}` : `Séance en cours`;
+            label.textContent = openSession ? `Séance ${openSession.number} · ${openSession.date} ${openSession.slotLabel}` : `Séance ${currentSession}`;
 
             const withProgress = students.filter(s => s.pointsAtSessionStart !== undefined);
             if (withProgress.length === 0) { section.style.display = 'none'; return; }
@@ -2167,21 +2504,40 @@
         async function declareWinner(matchIndex, winnerName) {
             if (!checkAuth('déclarer un vainqueur')) return;
             const match = activeMatches[matchIndex];
-            const loserName = match.player1 === winnerName ? match.player2 : match.player1;
+            if (!match) return;
 
-            const winner = students.find(s => s.name === winnerName);
-            const loser = students.find(s => s.name === loserName);
+            // Enregistrement du match dans l'historique (avec tous les points en jeu,
+            // pour pouvoir l'annuler ou l'inverser plus tard)
+            const entry = {
+                id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                sessionNumber: currentSession,
+                dateISO: new Date().toISOString(),
+                startISO: match.startTime || '',
+                player1: match.player1,
+                player2: match.player2,
+                rank1: match.rank1 || 0,
+                rank2: match.rank2 || 0,
+                pointsIfP1Wins: match.pointsIfP1Wins || 0,
+                pointsIfP2Wins: match.pointsIfP2Wins || 0,
+                negativeIfP1Loses: match.negativeIfP1Loses || 0,
+                negativeIfP2Loses: match.negativeIfP2Loses || 0,
+                advantagePlayer: match.advantagePlayer || 0,
+                advantagePoints: match.advantagePoints || 0,
+                winner: '', loser: '', pointsGained: 0, pointsLost: 0,
+                status: 'valid',
+                corrected: false
+            };
+            const r = applyResult(entry, winnerName, +1);
+            entry.winner = r.winnerName;
+            entry.loser = r.loserName;
+            entry.pointsGained = r.gained;
+            entry.pointsLost = r.lost;
+            matchHistory.push(entry);
 
-            const pointsGained = winnerName === match.player1 ? match.pointsIfP1Wins : match.pointsIfP2Wins;
-            const pointsLost = winnerName === match.player1 ? match.negativeIfP2Loses : match.negativeIfP1Loses;
-
-            winner.points += pointsGained;
-            winner.wins++;
-            winner.matchesPlayed++;
-
-            loser.points -= pointsLost;
-            loser.losses++;
-            loser.matchesPlayed++;
+            const loserName = r.loserName;
+            const pointsGained = r.gained;
+            const pointsLost = r.lost;
+            const winner = students.find(s => s.name === winnerName) || { points: '?' };
 
             activeMatches.splice(matchIndex, 1);
 
@@ -2199,6 +2555,218 @@
             }
 
             alert(`🏆 ${winnerName} remporte le match !\n\n+${pointsGained} points pour ${winnerName}\nNouveau total : ${winner.points} points${negativeMsg}${advantageMsg}`);
+        }
+
+        /* ===================================================
+           HISTORIQUE DES MATCHS : appliquer / annuler / inverser
+        =================================================== */
+        // sign = +1 pour appliquer un résultat, -1 pour le retirer
+        function applyResult(e, winnerName, sign) {
+            const isP1 = winnerName === e.player1;
+            const loserName = isP1 ? e.player2 : e.player1;
+            const gained = isP1 ? e.pointsIfP1Wins : e.pointsIfP2Wins;
+            const lost   = isP1 ? e.negativeIfP2Loses : e.negativeIfP1Loses;
+            // Si le match appartient à une séance déjà clôturée, on décale aussi la référence
+            // de début de séance pour ne pas fausser la progression / compensation de la séance en cours
+            const closedSession = e.sessionNumber !== currentSession;
+            const w = students.find(s => s.name === winnerName);
+            const l = students.find(s => s.name === loserName);
+            if (w) {
+                w.points += sign * gained;
+                w.wins = Math.max(0, (w.wins || 0) + sign);
+                w.matchesPlayed = Math.max(0, (w.matchesPlayed || 0) + sign);
+                if (closedSession && w.pointsAtSessionStart !== undefined) w.pointsAtSessionStart += sign * gained;
+            }
+            if (l) {
+                l.points -= sign * lost;
+                l.losses = Math.max(0, (l.losses || 0) + sign);
+                l.matchesPlayed = Math.max(0, (l.matchesPlayed || 0) + sign);
+                if (closedSession && l.pointsAtSessionStart !== undefined) l.pointsAtSessionStart -= sign * lost;
+            }
+            return { winnerName, loserName, gained, lost };
+        }
+
+        async function invertMatchResult(id) {
+            if (!checkAuth('corriger un résultat')) return;
+            const e = matchHistory.find(x => x.id === id);
+            if (!e || e.status === 'cancelled') return;
+            const oldWinner = e.winner, newWinner = e.loser;
+            const newGain = newWinner === e.player1 ? e.pointsIfP1Wins : e.pointsIfP2Wins;
+            const newLoss = newWinner === e.player1 ? e.negativeIfP2Loses : e.negativeIfP1Loses;
+            const oldNet = -(e.pointsGained + newLoss);
+            const newNet = e.pointsLost + newGain;
+            const msg = `🔄 Inverser le résultat ?\n\n` +
+                `Saisi : ${oldWinner} bat ${newWinner}\n` +
+                `Corrigé : ${newWinner} bat ${oldWinner}\n\n` +
+                `• ${oldWinner} : ${oldNet} pts (victoire retirée${newLoss ? `, pénalité défaite -${newLoss}` : ''})\n` +
+                `• ${newWinner} : +${newNet} pts (${e.pointsLost ? `${e.pointsLost} pts rendus + ` : ''}${newGain} pts de victoire prévus au lancement du match)`;
+            if (!confirm(msg)) return;
+
+            applyResult(e, oldWinner, -1);
+            const r = applyResult(e, newWinner, +1);
+            e.winner = r.winnerName;
+            e.loser = r.loserName;
+            e.pointsGained = r.gained;
+            e.pointsLost = r.lost;
+            e.corrected = !e.corrected; // une double inversion revient au résultat d'origine
+            e.correctedAt = new Date().toISOString();
+            await saveToFirebase();
+            renderAll();
+        }
+
+        async function cancelMatchResult(id) {
+            if (!checkAuth('annuler un résultat')) return;
+            const e = matchHistory.find(x => x.id === id);
+            if (!e || e.status === 'cancelled') return;
+            const msg = `❌ Annuler ce match ?\n\n${e.winner} bat ${e.loser}\n\n` +
+                `• ${e.winner} : -${e.pointsGained} pts, -1 victoire\n` +
+                `• ${e.loser} : ${e.pointsLost ? `+${e.pointsLost} pts rendus, ` : ''}-1 défaite\n\n` +
+                `Le match ne comptera plus (il reste visible, barré, dans l'historique).`;
+            if (!confirm(msg)) return;
+            applyResult(e, e.winner, -1);
+            e.status = 'cancelled';
+            e.cancelledAt = new Date().toISOString();
+            await saveToFirebase();
+            renderAll();
+        }
+
+        function esc(str) {
+            return String(str == null ? '' : str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        function wp() { return 'write-protected' + (currentUser ? '' : ' write-disabled'); }
+
+        function sessionShortLabel(num) {
+            const s = sessions.find(x => x.sessionNumber === num);
+            if (s) return `S${num}${s.slot ? ' · ' + s.slot : ''}`;
+            if (openSession && openSession.number === num) return `S${num} · ${openSession.slotLabel}`;
+            return `S${num}`;
+        }
+
+        function matchRowsHtml(entries, opts = {}) {
+            const { perspective = null, showSession = true } = opts;
+            if (entries.length === 0) {
+                return '<p style="text-align:center; color:#999; padding:20px;">Aucun match enregistré.</p>';
+            }
+            const rows = entries.map(e => {
+                const cancelled = e.status === 'cancelled';
+                const d = new Date(e.dateISO);
+                const when = `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)} ${pad2(d.getHours())}h${pad2(d.getMinutes())}`;
+                let res, pts;
+                if (perspective) {
+                    const won = e.winner === perspective;
+                    const opp = won ? e.loser : e.winner;
+                    res = won ? `<span class="mh-win">✅ Victoire</span> contre ${esc(opp)}`
+                              : `<span class="mh-lose">❌ Défaite</span> contre ${esc(opp)}`;
+                    pts = won ? `<span class="mh-pts-plus">+${e.pointsGained}</span>`
+                              : (e.pointsLost > 0 ? `<span class="mh-pts-minus">-${e.pointsLost}</span>` : '0');
+                } else {
+                    res = `🏆 <span class="mh-win">${esc(e.winner)}</span> bat <span class="mh-lose">${esc(e.loser)}</span>`;
+                    pts = `<span class="mh-pts-plus">+${e.pointsGained}</span>` +
+                          (e.pointsLost > 0 ? ` / <span class="mh-pts-minus">-${e.pointsLost}</span>` : '');
+                }
+                const badge = cancelled ? '<span class="mh-badge cancelled">Annulé</span>'
+                    : e.corrected ? '<span class="mh-badge corrected">🔄 Corrigé</span>'
+                    : '<span class="mh-badge ok">Validé</span>';
+                const actions = cancelled ? '' :
+                    `<button class="mh-btn mh-btn-invert ${wp()}" onclick="invertMatchResult('${e.id}')" title="Le perdant devient le vainqueur">🔄 Inverser</button>` +
+                    `<button class="mh-btn mh-btn-cancel ${wp()}" onclick="cancelMatchResult('${e.id}')" title="Retirer complètement ce match">❌ Annuler</button>`;
+                return `<tr class="${cancelled ? 'cancelled' : ''}">
+                    ${showSession ? `<td>${sessionShortLabel(e.sessionNumber)}</td>` : ''}
+                    <td>${when}</td>
+                    <td class="mh-res">${res}</td>
+                    <td class="mh-res">${pts}</td>
+                    <td>${badge}</td>
+                    <td>${actions}</td>
+                </tr>`;
+            }).join('');
+            return `<div style="overflow-x:auto;"><table class="mh-table">
+                <thead><tr>${showSession ? '<th>Séance</th>' : ''}<th>Date</th><th>Résultat</th><th>Points</th><th>Statut</th><th>Corriger</th></tr></thead>
+                <tbody>${rows}</tbody></table></div>`;
+        }
+
+        function sortedHistoryDesc(list) {
+            return [...list].sort((a, b) => (b.dateISO || '').localeCompare(a.dateISO || ''));
+        }
+
+        function renderRecentResults() {
+            const el = document.getElementById('recentResults');
+            if (!el) return;
+            el.innerHTML = matchRowsHtml(sortedHistoryDesc(matchHistory).slice(0, 12), { showSession: false });
+        }
+
+        function renderMatchHistory() {
+            const list = document.getElementById('matchHistoryList');
+            if (!list) return;
+            const selStudent = document.getElementById('mhFilterStudent');
+            const selSession = document.getElementById('mhFilterSession');
+            const showCancelled = document.getElementById('mhShowCancelled').checked;
+
+            // (Re)construire les filtres en gardant la sélection
+            const curStudent = selStudent.value;
+            const curSession = selSession.value;
+            const names = students.map(s => s.name).sort((a, b) => a.localeCompare(b, 'fr'));
+            selStudent.innerHTML = '<option value="">Tous les élèves</option>' +
+                names.map(n => `<option value="${esc(n)}" ${n === curStudent ? 'selected' : ''}>${esc(n)}</option>`).join('');
+            const nums = [...new Set(matchHistory.map(e => e.sessionNumber))].sort((a, b) => b - a);
+            selSession.innerHTML = '<option value="">Toutes les séances</option>' +
+                nums.map(n => `<option value="${n}" ${String(n) === curSession ? 'selected' : ''}>${sessionShortLabel(n)}</option>`).join('');
+
+            let entries = matchHistory;
+            if (selStudent.value) entries = entries.filter(e => e.player1 === selStudent.value || e.player2 === selStudent.value);
+            if (selSession.value) entries = entries.filter(e => String(e.sessionNumber) === selSession.value);
+            if (!showCancelled) entries = entries.filter(e => e.status !== 'cancelled');
+
+            list.innerHTML = matchRowsHtml(sortedHistoryDesc(entries), { perspective: selStudent.value || null });
+        }
+
+        function showSessionMatches(num) {
+            document.getElementById('mhFilterSession').value = String(num);
+            document.getElementById('mhFilterStudent').value = '';
+            renderMatchHistory();
+            document.getElementById('matchHistorySection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function openPlayerHistory(index) {
+            const s = students[index];
+            if (!s) return;
+            playerHistoryName = s.name;
+            renderPlayerHistory();
+            document.getElementById('playerHistoryModal').style.display = 'flex';
+        }
+
+        function closePlayerHistory() {
+            playerHistoryName = null;
+            document.getElementById('playerHistoryModal').style.display = 'none';
+        }
+
+        function renderPlayerHistory() {
+            if (!playerHistoryName) return;
+            const name = playerHistoryName;
+            const s = students.find(x => x.name === name);
+            const entries = sortedHistoryDesc(matchHistory.filter(e => e.player1 === name || e.player2 === name));
+            const valid = entries.filter(e => e.status !== 'cancelled');
+            const w = valid.filter(e => e.winner === name).length;
+            const net = valid.reduce((sum, e) => sum + (e.winner === name ? e.pointsGained : -e.pointsLost), 0);
+            document.getElementById('playerHistoryBox').innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <h2>📜 ${esc(name)}</h2>
+                    <button class="mh-btn mh-btn-grey" onclick="closePlayerHistory()">✕ Fermer</button>
+                </div>
+                <p style="margin-bottom:6px;">${s ? `⭐ <strong>${s.points} pts</strong> · 🏅 #${getPlayerRank(name)} · ` : ''}
+                   ${valid.length} match(s) enregistré(s) : <strong style="color:#2e7d32;">${w}V</strong> / <strong style="color:#c62828;">${valid.length - w}D</strong>
+                   · bilan ${net >= 0 ? '+' : ''}${net} pts</p>
+                <p style="font-size:0.8em; color:#999; margin-bottom:12px;">Les matchs joués avant la mise en place de l'historique n'apparaissent pas ici (leurs points restent comptés).</p>
+                ${matchRowsHtml(entries, { perspective: name })}`;
+        }
+
+        function renderAll() {
+            renderStudents();
+            renderRanking();
+            updatePlayerSelects();
+            renderActiveMatches();
+            renderAvailablePlayers();
+            updateSessionInfo();
+            renderHistory();
         }
 
         async function cancelMatch(matchIndex) {
@@ -2234,9 +2802,10 @@
 
         async function resetTournament() {
             if (!checkAuth('réinitialiser le tournoi')) return;
-            if (confirm("⚠️ Réinitialiser tout le tournoi ? Tous les scores, matchs ET compteurs de présences seront perdus !")) {
+            if (confirm("⚠️ Réinitialiser tout le tournoi ? Tous les scores, matchs, l'historique des matchs, les séances ET compteurs de présences seront perdus !")) {
                 students.forEach(s => {
                     s.points = settings.startingPoints;
+                    s.pointsAtSessionStart = settings.startingPoints;
                     s.matchesPlayed = 0;
                     s.wins = 0;
                     s.losses = 0;
@@ -2245,8 +2814,12 @@
                     s.dispense = false;
                 });
                 activeMatches = [];
+                matchHistory = [];
+                sessions = [];
+                openSession = null;
                 currentSession = 1;
                 await saveToFirebase();
+                renderHistory();
                 updateSessionInfo();
                 alert("✅ Tournoi réinitialisé !");
             }
@@ -2269,6 +2842,10 @@
                 students: students,
                 activeMatches: activeMatches,
                 settings: settings,
+                currentSession: currentSession,
+                openSession: openSession,
+                sessions: sessions,
+                matchHistory: matchHistory,
                 exportDate: new Date().toISOString()
             };
             
@@ -2305,6 +2882,14 @@
         window.deleteSession = deleteSession;
         window.addAbsentToSession = addAbsentToSession;
         window.removeAbsentFromSession = removeAbsentFromSession;
+        window.invertMatchResult = invertMatchResult;
+        window.cancelMatchResult = cancelMatchResult;
+        window.openPlayerHistory = openPlayerHistory;
+        window.closePlayerHistory = closePlayerHistory;
+        window.renderMatchHistory = renderMatchHistory;
+        window.showSessionMatches = showSessionMatches;
+        window.confirmSessionModal = confirmSessionModal;
+        window.closeSessionModal = closeSessionModal;
 
         /* ===================================================
            HISTORY
@@ -2312,6 +2897,10 @@
         function renderHistory() {
             renderHistoryTab();
             renderHistorySummary();
+            renderMatchHistory();
+            renderRecentResults();
+            renderSessionBanner();
+            renderPlayerHistory();
         }
 
         function renderHistoryTab() {
@@ -2348,7 +2937,8 @@
                     <div class="session-card-header">
                         <div>
                             <span class="session-num">Séance ${sess.sessionNumber}</span>
-                            <span class="session-date-badge">📅 ${sess.date}</span>
+                            <span class="session-date-badge">📅 ${sess.date}${sess.slot ? ' · ' + sess.slot : ''}</span>
+                            <button class="mh-btn mh-btn-grey" style="margin-left:8px;" onclick="showSessionMatches(${sess.sessionNumber})">⚔️ ${countSessionMatches(sess.sessionNumber)} match(s)</button>
                         </div>
                         <div style="display:flex; gap:8px; align-items:center;">
                             <span style="font-size:0.85em; color:#667eea;">✅ ${sess.presentCount}/${sess.totalStudents}</span>
@@ -2412,7 +3002,7 @@
                     : '—';
                 return `<tr>
                     <td><strong>Séance ${sess.sessionNumber}</strong></td>
-                    <td>${sess.date}</td>
+                    <td>${sess.date}${sess.slot ? ' · ' + sess.slot : ''}</td>
                     <td>${sess.presentCount}/${sess.totalStudents}</td>
                     <td style="color:#ff4444;">${absStr}</td>
                     <td style="color:#667eea;">${sess.compensationPoints > 0 ? '+' + sess.compensationPoints + ' pts' : '—'}</td>
