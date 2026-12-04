@@ -2255,8 +2255,20 @@
                 return `<option value="${s.name}" class="${isBusy ? 'busy' : ''}" ${isBusy ? 'disabled' : ''}>#${rank} ${s.name} (${s.points} pts)${isBusy ? ' - EN MATCH' : ''}</option>`;
             }).join('');
 
+            // Garder la sélection en cours (la synchro temps réel reconstruit les listes)
+            const cur1 = select1.value;
+            const cur2 = select2.value;
+
             select1.innerHTML = '<option value="">-- Sélectionner --</option>' + options;
             select2.innerHTML = '<option value="">-- Sélectionner --</option>' + options;
+
+            const stillFree = name => name && presentStudents.some(s => s.name === name) && !busyPlayers.has(name);
+            select1.value = stillFree(cur1) ? cur1 : '';
+            select2.value = stillFree(cur2) ? cur2 : '';
+
+            if ((cur1 && !select1.value) || (cur2 && !select2.value)) {
+                if (typeof updatePointsPreview === 'function') updatePointsPreview();
+            }
         }
 
         function calculatePoints(winnerPoints, loserPoints) {
